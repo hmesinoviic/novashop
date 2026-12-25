@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seedProducts,sortProducts,changeCart,cartDetails,makeOrder,stockAfterOrder,sampleShipping,validateShipping,validateProduct} from '../lib/catalog';
+test('category and search combine with stock filter',()=>{assert.equal(sortProducts(seedProducts,'wireless','Audio','price-asc',true)[0].id,'echo-earbuds');assert.equal(sortProducts(seedProducts,'volt','All','featured',true).length,0)});
+test('sorting by price and active listing',()=>{const list=sortProducts(seedProducts,'','All','price-desc');assert.equal(list[0].id,'slate-laptop');assert.equal(sortProducts(seedProducts.map(p=>({...p,active:false}))).length,0)});
+test('cart respects stock, per-item limit, zero and integer counts',()=>{const p=seedProducts[2];let c=changeCart([],p,99);assert.equal(c[0].quantity,7);assert.deepEqual(changeCart(c,p,1.5),c);assert.deepEqual(changeCart(c,p,0),[])});
+test('currency totals use cents and free shipping rule',()=>{const c=changeCart([],seedProducts[3],1);assert.equal(cartDetails(seedProducts,c).total,8399);const two=changeCart(c,seedProducts[3],2);assert.equal(cartDetails(seedProducts,two).total,15800)});
+test('order snapshots price and decrements stock',()=>{const p=seedProducts[0],c=changeCart([],p,2),o=makeOrder(seedProducts,c,sampleShipping,'test');assert.equal(o.total_cents,25800);assert.equal(o.items[0].price_cents,12900);assert.equal(stockAfterOrder(seedProducts,o)[0].stock,16);assert.equal(p.stock,18)});
+test('invalid stock and shipping reject order',()=>{assert.throws(()=>makeOrder(seedProducts,[{product_id:'volt-powerbank',quantity:1}],sampleShipping,'test'));assert.ok(validateShipping({...sampleShipping,email:'bad'}));assert.throws(()=>makeOrder(seedProducts,[],sampleShipping,'test'))});
+test('product validation prevents invalid price, compare price and stock',()=>{const p=seedProducts[0];assert.equal(validateProduct(p),'');assert.ok(validateProduct({...p,stock:-1}));assert.ok(validateProduct({...p,compare_at_cents:1}));assert.ok(validateProduct({...p,price_cents:1.2}))});

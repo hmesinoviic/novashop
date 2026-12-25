@@ -1,0 +1,7 @@
+{
+ "name":"novashop","version":"1.0.0","private":true,
+ "scripts":{"dev":"next dev","build":"next build","start":"next start","typecheck":"tsc --noEmit","test":"node --import tsx --test tests/*.test.ts","test:e2e":"playwright test"},
+ "engines":{"node":">=22.0.0"},
+ "dependencies":{"next":"^16.0.0","react":"^19.0.0","react-dom":"^19.0.0","lucide-react":"^0.468.0","@supabase/supabase-js":"^2.49.0","@radix-ui/react-dialog":"^1.1.0","@fontsource-variable/manrope":"^5.0.0","@fontsource-variable/space-grotesk":"^5.0.0"},
+ "devDependencies":{"typescript":"^5.8.0","@types/node":"^22.0.0","@types/react":"^19.0.0","@types/react-dom":"^19.0.0","tsx":"^4.19.0","@playwright/test":"^1.51.0"}
+}

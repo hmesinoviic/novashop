@@ -1,0 +1,7 @@
+'use client';
+import {UserRound,LogOut,ArrowRight} from 'lucide-react';
+import Link from 'next/link';
+import {useShop} from '@/lib/store';
+import {PageHeader} from '@/components/ui';
+import {Orders} from '@/components/orders';
+export default function Account(){const {cloud,session,orders,accountLoading,ready,setAuthOpen,signOut,notify,isAdmin}=useShop();return <div className="container interior"><PageHeader title="My account" description="Keep track of your demo orders."/><div className="account-layout"><aside className="account-card"><span className="empty-icon"><UserRound size={27}/></span><h2>{cloud?(session?'Your profile':'Welcome to NovaShop'):'Demo shopper'}</h2><p>{cloud?(session?.user.email??'Sign in or create an account to save your orders.'):'Orders are saved locally in this browser.'}</p>{cloud?(session?<button className="button secondary full" onClick={()=>void signOut().catch(e=>notify(e.message,true))}><LogOut size={16}/> Sign out</button>:<button className="button primary full" onClick={()=>setAuthOpen(true)}>Sign in / Register</button>):null}{isAdmin&&<Link className="text-link" href="/admin">Admin workspace <ArrowRight size={17}/></Link>}</aside><section className="account-orders"><h2>Order history</h2>{!ready||accountLoading?<p>Loading orders…</p>:cloud&&!session?<div className="simple-empty"><p>Sign in to view your order history.</p><button className="button primary" onClick={()=>setAuthOpen(true)}>Sign in</button></div>:<Orders orders={orders}/>}</section></div></div>}

@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+test('browse, wishlist, purchase, track and manage an order',async({page})=>{
+ await page.goto('/');await expect(page.getByRole('heading',{name:'Upgrade your everyday.'})).toBeVisible();
+ await page.getByRole('link',{name:'Explore the shop'}).click();
+ await page.getByRole('button',{name:'Audio 3'}).click();await expect(page.getByText('3 products in Audio')).toBeVisible();
+ await page.getByRole('button',{name:'Add to wishlist: Arc Wireless Headphones'}).click();
+ await page.getByRole('link',{name:'Wishlist (1)'}).click();await expect(page.getByRole('link',{name:'Arc Wireless Headphones',exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Arc Wireless Headphones',exact:true}).click();
+ await page.getByRole('button',{name:'Add to bag',exact:true}).click();await page.getByRole('link',{name:'Shopping bag, 1 items'}).click();
+ await expect(page.getByRole('heading',{name:'Items in your bag'})).toBeVisible();
+ await page.getByRole('button',{name:'Increase Arc Wireless Headphones quantity'}).click();await expect(page.getByRole('link',{name:'Shopping bag, 2 items'})).toBeVisible();
+ await page.getByRole('link',{name:'Proceed to checkout'}).click();
+ await page.getByRole('button',{name:'Fill sample details'}).click();
+ await page.getByRole('button',{name:'Place demo order'}).click();
+ await expect(page.getByRole('heading',{name:'Order placed.'})).toBeVisible();
+ await page.getByRole('link',{name:'View my orders'}).click();await expect(page.getByText('Placed',{exact:true}).last()).toBeVisible();
+ await page.getByRole('link',{name:'Admin workspace'}).click();await page.getByRole('button',{name:'Orders 1'}).click();
+ await page.getByRole('combobox',{name:/Update order/}).selectOption('Shipped');await expect(page.getByText('Shipped',{exact:true}).first()).toBeVisible();
+ await page.getByRole('button',{name:'Products 9'}).click();await page.getByRole('button',{name:'Edit Arc Wireless Headphones'}).click();
+ await expect(page.getByLabel('Stock quantity')).toHaveValue('16');await page.getByLabel('Stock quantity').fill('20');await page.getByRole('button',{name:'Save product'}).click();
+ await page.reload();await expect(page.getByRole('row').filter({hasText:'Arc Wireless Headphones'})).toContainText('20');
+ await page.goto('/account');await expect(page.getByText('Shipped',{exact:true})).toBeVisible();
+});
+test('mobile menu and layout',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByRole('button',{name:'Open menu'}).click();await page.getByRole('navigation').getByRole('link',{name:'Shop all'}).click();await expect(page.getByRole('heading',{name:'The collection.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await page.getByRole('textbox',{name:'Filter by search'}).fill('Volt');await expect(page.getByText('1 product',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Add Volt 10K Power Bank to bag'})).toBeDisabled()});
